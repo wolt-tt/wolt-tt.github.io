@@ -1,8 +1,8 @@
 (function(){
   var d=document,R=d.documentElement,RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
   R.classList.add("js");
-  var pages=["accueil","e5","e6","entreprise","veille","contact"];
-  var titles={accueil:"Accueil",e5:"Épreuve E5",e6:"Épreuve E6",entreprise:"Entreprise",veille:"Veille technologique",contact:"Contact"};
+  var pages=["accueil","apropos","entreprise","e5","e6","veille"];
+  var titles={accueil:"Accueil",apropos:"À propos de moi",entreprise:"Entreprise",e5:"Épreuve E5",e6:"Épreuve E6",veille:"Veille technologique"};
   var menu=d.getElementById("menu"),burger=d.getElementById("burger"),I=menu.querySelector(".ind"),main=d.getElementById("main"),first=true;
   var io="IntersectionObserver" in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1}):null;
   function ind(){var a=menu.querySelector("a[aria-current]");if(!a||!a.offsetWidth){I.style.opacity=0;return}I.style.opacity=1;I.style.width=a.offsetWidth+"px";I.style.transform="translateX("+a.offsetLeft+"px)"}
@@ -43,15 +43,13 @@
   var roles=["production de services informatiques","cybersécurité des services","veille technologique"],ri=0,rot=d.getElementById("rot");
   if(!RM)setInterval(function(){rot.classList.add("out");setTimeout(function(){ri=(ri+1)%roles.length;rot.textContent=roles[ri];rot.classList.remove("out")},350)},3400);
 
-  /* Formulaire : envoi via php/contact.php (nécessite un serveur PHP) */
-  var form=d.getElementById("form"),st=d.getElementById("st");
-  form.addEventListener("submit",function(e){
+  /* Liens du sommaire : défilement doux vers une partie de la page */
+  d.addEventListener("click",function(e){
+    var a=e.target.closest&&e.target.closest("[data-go]");
+    if(!a)return;
     e.preventDefault();
-    st.textContent="Envoi en cours…";
-    fetch("php/contact.php",{method:"POST",body:new FormData(form)})
-      .then(function(r){return r.json()})
-      .then(function(j){st.textContent=j.message;if(j.ok)form.reset()})
-      .catch(function(){st.textContent="L’envoi n’a pas pu aboutir : le formulaire fonctionne uniquement sur un serveur PHP."});
+    var t=d.getElementById(a.getAttribute("data-go"));
+    if(t)t.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
   });
   show();
 })();
